@@ -1,6 +1,6 @@
 #!/bin/sh
 
 while true; do
-  yarn build
+  pnpm build
   sleep 3600 # 1 hour
 done

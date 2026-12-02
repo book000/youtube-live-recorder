@@ -15,8 +15,8 @@ on:
 jobs:
   node-ci:
     name: Node CI
-    uses: book000/templates/.github/workflows/reusable-nodejs-ci.yml@master
+    uses: book000/templates/.github/workflows/reusable-nodejs-ci-pnpm.yml@master
     with:
       directorys: watch-new-movie
-      # `yarn build` runs src/main.ts against /data/, which does not exist on CI runners
+      # `pnpm build` runs src/main.ts against /data/, which does not exist on CI runners
       disabled-jobs: build
