@@ -18,3 +18,5 @@ jobs:
     uses: book000/templates/.github/workflows/reusable-nodejs-ci.yml@master
     with:
       directorys: watch-new-movie
+      # `yarn build` runs src/main.ts against /data/, which does not exist on CI runners
+      disabled-jobs: build
