@@ -1,6 +1,6 @@
 #!/bin/sh
 
 while true; do
-  pnpm build
+  pnpm start
   sleep 3600 # 1 hour
 done
