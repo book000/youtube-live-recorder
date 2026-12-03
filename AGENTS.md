@@ -20,29 +20,29 @@ A Docker-based tool that records YouTube live streams and notifies Discord when 
 
 ## Commands
 
-Run Node.js commands from `watch-new-movie/` (Yarn 1).
+Run Node.js commands from `watch-new-movie/` (pnpm 12).
 
 ```bash
-yarn install        # install dependencies
-yarn dev            # run src/main.ts with auto-reload (ts-node-dev)
-yarn build          # run src/main.ts once via ts-node (what the container runs hourly)
-yarn compile        # tsc -p . (outputs to dist/)
-yarn compile:test   # tsc --noEmit
-yarn start          # node ./dist/main.js
-yarn lint           # prettier --check, eslint and tsc in parallel
-yarn fix            # prettier --write and eslint --fix
+pnpm install        # install dependencies
+pnpm dev            # run src/main.ts with auto-reload (ts-node-dev)
+pnpm build          # run src/main.ts once via ts-node (what the container runs hourly)
+pnpm compile        # tsc -p . (outputs to dist/)
+pnpm compile:test   # tsc --noEmit
+pnpm start          # node ./dist/main.js
+pnpm lint           # prettier --check, eslint and tsc in parallel
+pnpm fix            # prettier --write and eslint --fix
 ```
 
 Run Docker commands from the repository root (the Compose file uses published images and does not build locally): `docker compose up -d`, `docker compose logs -f`, `docker compose down`.
 
-Before opening a PR, `yarn lint` and `yarn compile:test` must pass in `watch-new-movie/`. There is no test framework for the application. `node --test scripts/check-pr-language.test.mjs` runs the self-check of the PR language script.
+Before opening a PR, `pnpm lint` and `pnpm compile:test` must pass in `watch-new-movie/`. There is no test framework for the application. `node --test scripts/check-pr-language.test.mjs` runs the self-check of the PR language script.
 
 ## Structure
 
 - `entrypoint.sh`: the recorder loop. It requires `TARGET` and one of `CHANNEL` or `PLAYLIST` (`PLAYLIST` wins if both are set) and exits with an error otherwise. If the download archive `/data/recorded/<TARGET>` does not exist, it first adds the video IDs listed for the target URL to it without downloading (for `CHANNEL` the URL is the `/live` page, so this is normally only the current live stream, and nothing when the channel is not live). It then loops every 5 seconds: `yt-dlp` writes into `/data/<TARGET>/part/`, and finished `*.mp4` files (excluding intermediates with numeric format IDs such as `*.f137.mp4`) are moved to `/data/<TARGET>/`. It runs `yt-dlp -U` every 10 minutes. Optional `TITLE_FILTER` (passed to `--match-title`; expanded unquoted, so it cannot contain whitespace) and `OUTPUT_FILENAME_PATTERN` (yt-dlp output template, default `%(title)s.%(ext)s`).
 - `watch-new-movie/src/main.ts`: the only application source file, run once per hour by `watch-new-movie/entrypoint.sh`.
 - `scripts/check-pr-language.mjs`: dependency-free CI helper for the PR language check.
-- `.github/workflows/`: `nodejs-ci.yml` (reusable workflow from `book000/templates` for `watch-new-movie`), `docker.yml` (builds/publishes `book000/youtube-live-recorder` and `book000/youtube-live-recorder-watch-new-movie`), `shell-ci.yml` (ShellCheck), `hadolint-ci.yml`, `check-pr-language.yml`, `add-reviewer.yml`.
+- `.github/workflows/`: `nodejs-ci.yml` (the pnpm reusable workflow from `book000/templates` for `watch-new-movie`), `docker.yml` (builds/publishes `book000/youtube-live-recorder` and `book000/youtube-live-recorder-watch-new-movie`), `shell-ci.yml` (ShellCheck), `hadolint-ci.yml`, `check-pr-language.yml`, `add-reviewer.yml`.
 - Settings files `recorder.env` and `discord-deliver.env` are `.gitignore`d (`*.env`); never commit real values.
 
 ## watch-new-movie behavior
@@ -60,7 +60,7 @@ Before opening a PR, `yarn lint` and `yarn compile:test` must pass in `watch-new
 - Functions and interfaces have English JSDoc. Keep configuration in environment variables, not hardcoded values.
 - Formatting and linting follow `watch-new-movie/.prettierrc.yml` and `watch-new-movie/eslint.config.mjs` (`@book000/eslint-config`).
 - Shell scripts must pass ShellCheck and the Dockerfiles must pass hadolint. The `# shellcheck disable` comments in `entrypoint.sh` are deliberate.
-- Version pins: Node.js in `watch-new-movie/.node-version`; `yt-dlp` (`YT_DLP_VERSION`) and Deno (`DENO_VERSION`) in the root `Dockerfile`. Renovate manages them.
+- Version pins: Node.js in `watch-new-movie/.node-version`; `yt-dlp` (`YT_DLP_VERSION`) and Deno (`DENO_VERSION`) in the root `Dockerfile`; pnpm in `packageManager` of `watch-new-movie/package.json` and in the pnpm image tag of `watch-new-movie/Dockerfile`. Renovate manages them.
 - Update the relevant documentation (`README.md`, this file) when behavior, configuration or services change.
 
 ## Git

@@ -1,13 +1,14 @@
-FROM node:lts
+FROM ghcr.io/pnpm/pnpm:12.24.0-alpine AS pnpm
 
-# node:lts no longer ships yarn (and Debian has no yarn package)
-# hadolint ignore=DL3016
-RUN npm install -g yarn@1.22.22
+FROM node:lts
 
 WORKDIR /app
 
-COPY package.json yarn.lock ./
-RUN yarn
+COPY --from=pnpm /opt/pnpm /opt/pnpm
+RUN ln -s /opt/pnpm/pnpm /usr/local/bin/pnpm
+
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile
 COPY src/ src/
 COPY tsconfig.json .
 COPY entrypoint.sh /app/entrypoint.sh

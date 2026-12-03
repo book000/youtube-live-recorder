@@ -3,6 +3,7 @@
     "eslint-config-standard",
     "eslint-plugin-import",
     "eslint-plugin-n",
-    "eslint-plugin-promise"
+    "eslint-plugin-promise",
+    "tsconfig-paths"
   ]
 }
