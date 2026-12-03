@@ -1,5 +1,6 @@
 import fs from 'node:fs'
-import axios from 'axios'
+import { Discord } from '@book000/node-utils'
+import { resolveDiscordOptions } from './discord-config.js'
 
 /** A recorded movie file found under `/data/<dirname>/`. */
 interface Movie {
@@ -51,9 +52,11 @@ function saveNotified(notified: string[]): void {
  * Notifies Discord of each unnotified movie. A movie is recorded as notified
  * only after the notification succeeded, so failed movies are retried on the
  * next run.
- * @throws Error when at least one notification failed
+ * @throws Error when the Discord configuration is invalid or at least one
+ *   notification failed
  */
 async function main() {
+  const discord = new Discord(resolveDiscordOptions(process.env))
   const movies = getMovies()
   const notified: string[] = fs.existsSync('/data/notified.json')
     ? JSON.parse(fs.readFileSync('/data/notified.json').toString())
@@ -73,23 +76,25 @@ async function main() {
       continue
     }
     try {
-      await axios.post('http://discord-deliver', {
-        embed: {
-          title: `Downloaded movie - youtube-live-recorder`,
-          color: 0x00_ff_00,
-          fields: [
-            {
-              name: 'Directory',
-              value: `\`${movie.dirname}\``,
-              inline: true,
-            },
-            {
-              name: 'File',
-              value: `\`${movie.filename}\``,
-              inline: true,
-            },
-          ],
-        },
+      await discord.sendMessage({
+        embeds: [
+          {
+            title: `Downloaded movie - youtube-live-recorder`,
+            color: 0x00_ff_00,
+            fields: [
+              {
+                name: 'Directory',
+                value: `\`${movie.dirname}\``,
+                inline: true,
+              },
+              {
+                name: 'File',
+                value: `\`${movie.filename}\``,
+                inline: true,
+              },
+            ],
+          },
+        ],
       })
     } catch (error) {
       console.error(
@@ -117,20 +122,24 @@ async function main() {
   await main().catch(async (error: unknown) => {
     console.error(error)
     process.exitCode = 1
-    await axios
-      .post('http://discord-deliver', {
-        embed: {
-          title: `Error`,
-          description: (error as Error).message,
-          color: 0xff_00_00,
-          fields: [
-            {
-              name: 'Stacktrace',
-              value: (error as Error).stack,
-            },
-          ],
-        },
+    try {
+      await new Discord(resolveDiscordOptions(process.env)).sendMessage({
+        embeds: [
+          {
+            title: `Error`,
+            description: (error as Error).message,
+            color: 0xff_00_00,
+            fields: [
+              {
+                name: 'Stacktrace',
+                value: (error as Error).stack ?? '',
+              },
+            ],
+          },
+        ],
       })
-      .catch(() => null)
+    } catch {
+      // Best effort: the original error is already logged.
+    }
   })
 })()

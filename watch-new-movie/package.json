@@ -11,6 +11,7 @@
     "start": "node ./dist/main.js",
     "compile": "tsc -p .",
     "compile:test": "tsc -p . --noEmit",
+    "test": "pnpm compile && node --test dist/discord-config.test.js",
     "lint": "run-z lint:prettier,lint:eslint,lint:tsc",
     "lint:prettier": "prettier --check src",
     "lint:eslint": "eslint . -c eslint.config.mjs",
@@ -35,6 +36,6 @@
   },
   "packageManager": "pnpm@12.25.1",
   "dependencies": {
-    "axios": "1.21.1"
+    "@book000/node-utils": "1.26.59"
   }
 }

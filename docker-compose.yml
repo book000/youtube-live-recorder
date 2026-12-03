@@ -16,8 +16,5 @@ services:
       - type: bind
         source: ./data
         target: /data
-
-  discord-deliver:
-    image: book000/discord-deliver:latest
     env_file:
-      - discord-deliver.env
+      - discord.env
