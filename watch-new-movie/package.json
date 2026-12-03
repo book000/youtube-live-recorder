@@ -7,7 +7,6 @@
   "private": true,
   "main": "dist/main.js",
   "scripts": {
-    "build": "ts-node -r tsconfig-paths/register ./src/main.ts",
     "dev": "ts-node-dev -r tsconfig-paths/register ./src/main.ts",
     "start": "node ./dist/main.js",
     "compile": "tsc -p .",
@@ -30,7 +29,6 @@
     "eslint-plugin-promise": "7.3.0",
     "prettier": "3.10.1",
     "run-z": "2.1.0",
-    "ts-node": "10.9.2",
     "ts-node-dev": "2.0.0",
     "tsconfig-paths": "4.2.0",
     "typescript": "6.0.3"
