@@ -21,7 +21,7 @@
     "fix:prettier": "prettier --write src"
   },
   "devDependencies": {
-    "@book000/eslint-config": "1.18.18",
+    "@book000/eslint-config": "1.18.20",
     "@types/node": "26.6.12",
     "eslint": "10.17.0",
     "eslint-config-standard": "17.1.0",
