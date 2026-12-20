@@ -36,6 +36,6 @@
   },
   "packageManager": "pnpm@12.30.0",
   "dependencies": {
-    "@book000/node-utils": "1.27.21"
+    "@book000/node-utils": "1.27.23"
   }
 }
