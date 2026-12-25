@@ -26,7 +26,10 @@ if [[ -n "${TITLE_FILTER}" ]]; then
   TITLE_FILTER_ARG=(--match-title "${TITLE_FILTER}")
 fi
 
-RECORDED_FILE="/data/recorded/${TARGET}"
+# Overridden only by tests/entrypoint.bats
+DATA_DIR="${DATA_DIR:-/data}"
+
+RECORDED_FILE="${DATA_DIR}/recorded/${TARGET}"
 if [[ ! -d $(dirname "${RECORDED_FILE}") ]]; then
   mkdir -p "$(dirname "${RECORDED_FILE}")"
 fi
@@ -34,11 +37,11 @@ fi
 # Put the part file generated during download in the part directory
 # Move only mp4 file after download completes
 OUTPUT_FILENAME_PATTERN="${OUTPUT_FILENAME_PATTERN:-%(title)s.%(ext)s}"
-OUTPUT_DIR="/data/${TARGET}/part/${OUTPUT_FILENAME_PATTERN}"
+OUTPUT_DIR="${DATA_DIR}/${TARGET}/part/${OUTPUT_FILENAME_PATTERN}"
 if [[ ! -d $(dirname "${OUTPUT_DIR}") ]]; then
   mkdir -p "$(dirname "${OUTPUT_DIR}")"
 fi
-MOVE_DIR="/data/${TARGET}/"
+MOVE_DIR="${DATA_DIR}/${TARGET}/"
 
 if [[ ! -f ${RECORDED_FILE} ]]; then
   echo "No recorded file found, add all videos to the recorded file"

@@ -2,7 +2,9 @@
 // Run with: node --test scripts/check-pr-language.test.mjs
 
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
 import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
 import { checkPullRequestLanguage } from './check-pr-language.mjs'
 
 test('passes for an English title and body', () => {
@@ -47,14 +49,13 @@ test('code blocks and inline code do not count toward the Japanese ratio', () =>
   assert.deepEqual(failures, [])
 })
 
-test('an empty body is skipped, not treated as a failure', () => {
-  const failures = checkPullRequestLanguage('fix: correct pagination bug', '')
-  assert.deepEqual(failures, [])
-})
-
-test('null/undefined title and body are treated as empty, not a failure', () => {
+test('null, undefined and empty values are not a failure', () => {
   assert.deepEqual(checkPullRequestLanguage(null, null), [])
   assert.deepEqual(checkPullRequestLanguage(undefined, undefined), [])
+  assert.deepEqual(
+    checkPullRequestLanguage('fix: correct pagination bug', ''),
+    []
+  )
 })
 
 test('the Japanese ratio threshold is inclusive at exactly 0.8', () => {
@@ -65,4 +66,31 @@ test('the Japanese ratio threshold is inclusive at exactly 0.8', () => {
   // 7 Japanese characters + 3 Latin characters = ratio just below 0.8.
   const belowThreshold = checkPullRequestLanguage('あいうえおかきABC', '')
   assert.deepEqual(belowThreshold, [])
+})
+
+/**
+ * Runs the CLI, which is what gates pull requests.
+ *
+ * @param title - PR title
+ * @param body - PR body
+ * @returns The finished child process
+ */
+function runCli(title, body) {
+  const script = fileURLToPath(
+    new URL('check-pr-language.mjs', import.meta.url)
+  )
+  return spawnSync(process.execPath, [script], {
+    env: { PR_TITLE: title, PR_BODY: body },
+    encoding: 'utf8',
+  })
+}
+
+test('the CLI exits 0 for an English pull request', () => {
+  assert.equal(runCli('fix: correct pagination bug', 'Fixes it.').status, 0)
+})
+
+test('the CLI exits 1 and reports a mostly-Japanese pull request', () => {
+  const result = runCli('ページネーションを修正する', '')
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /title/i)
 })
