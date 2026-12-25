@@ -11,7 +11,7 @@
     "start": "node ./dist/main.js",
     "compile": "tsc -p .",
     "compile:test": "tsc -p . --noEmit",
-    "test": "pnpm compile && node --test dist/discord-config.test.js",
+    "test": "rm -rf dist tsconfig.tsbuildinfo && tsc -p . --incremental false && node --test \"dist/**/*.test.js\" && bats ../tests",
     "lint": "run-z lint:prettier,lint:eslint,lint:tsc",
     "lint:prettier": "prettier --check src",
     "lint:eslint": "eslint . -c eslint.config.mjs",
@@ -23,6 +23,7 @@
   "devDependencies": {
     "@book000/eslint-config": "1.18.23",
     "@types/node": "26.6.12",
+    "bats": "1.13.0",
     "eslint": "10.17.0",
     "eslint-config-standard": "17.1.0",
     "eslint-plugin-import": "2.32.0",
