@@ -186,8 +186,8 @@ importers:
   .:
     dependencies:
       '@book000/node-utils':
-        specifier: 1.27.40
-        version: 1.27.40
+        specifier: 1.27.41
+        version: 1.27.41
     devDependencies:
       '@book000/eslint-config':
         specifier: 1.19.1
@@ -236,8 +236,8 @@ packages:
     peerDependencies:
       eslint: ^10.4.0
 
-  '@book000/node-utils@1.27.40':
-    resolution: {integrity: sha512-xVA0UzZXIwNHXmJJ+iKdK4CpsvgXfYQrcTKEKq+e8AfPhdwc1xpG2G9XaagS3hGX0v34KaFmK02hAtq5fX8xDw==}
+  '@book000/node-utils@1.27.41':
+    resolution: {integrity: sha512-rFx7nhP0O2Sl9jsZUQL0Tj84oSdUS3wJh5Z7OcMNyRf0sWx9hlN6jNiXAjh4epVwme3TPPv63FRlgKXCa+yzLw==}
 
   '@cacheable/memory@2.2.0':
     resolution: {integrity: sha512-CTLKqLItRCEixEAewD3/j9DB3/o96gpTPD4eJ1v+DGOlxZRZncRQkGYqqnAGCscYd6RNeXfGeiuCphsPtqyIfQ==}
@@ -2061,7 +2061,7 @@ snapshots:
       - tsrs
       - typescript
 
-  '@book000/node-utils@1.27.40':
+  '@book000/node-utils@1.27.41':
     dependencies:
       '@sentry/node': 11.29.0
       cycle: 1.0.3
